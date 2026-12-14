@@ -7,10 +7,11 @@ import AppKit
     let app = NSApplication.shared
     app.setActivationPolicy(.regular)
     Task { @MainActor in
-      let main = NSScreen.primary
+      let mainID = NSScreen.primary.number
       let surface = PeekSurface(name: "Return test", width: 1280, height: 720, serial: 18442)!
       try? await Task.sleep(nanoseconds: 2_000_000_000)
       let source = NSScreen.find(surface.number)!
+      let main = NSScreen.find(mainID)!
       precondition(main.number != source.number)
       @MainActor func make(_ name: String, _ offset: CGFloat) -> NSWindow {
         let w = NSWindow(contentRect: CGRect(x: source.frame.minX + offset,
@@ -25,11 +26,16 @@ import AppKit
       let video = make("Video", 580)
       app.activate()
       try? await Task.sleep(nanoseconds: 800_000_000)
+      // AppKit may constrain newly ordered windows to the active screen.
+      other.setFrameOrigin(CGPoint(x: source.frame.minX + 64, y: source.frame.minY + 90))
+      video.setFrameOrigin(CGPoint(x: source.frame.minX + 580, y: source.frame.minY + 90))
+      try? await Task.sleep(nanoseconds: 500_000_000)
       let initial = other.frame
-      precondition(other.screen == source && video.screen == source)
+      precondition(other.screen?.number == source.number && video.screen?.number == source.number,
+        "Source \(source.frame), main \(main.frame), windows \(initial), \(video.frame)")
       video.toggleFullScreen(nil)
       try? await Task.sleep(nanoseconds: 2_500_000_000)
-      precondition(video.styleMask.contains(.fullScreen) && video.screen == source)
+      precondition(video.styleMask.contains(.fullScreen) && video.screen?.number == source.number)
       let operation = WindowReturn(source: source.frame, destination: main.frame,
         frame: { video.frame }, isFull: { video.styleMask.contains(.fullScreen) },
         setFull: { value in
@@ -40,8 +46,8 @@ import AppKit
           return true
         }, raise: { video.makeKeyAndOrderFront(nil) })
       if let error = await operation.run() { fatalError(error) }
-      precondition(video.screen == main && video.styleMask.contains(.fullScreen))
-      precondition(other.screen == source && other.frame == initial)
+      precondition(video.screen?.number == main.number && video.styleMask.contains(.fullScreen))
+      precondition(other.screen?.number == source.number && other.frame == initial)
       print("Full-screen window returned to main, second window stayed put")
       video.toggleFullScreen(nil)
       try? await Task.sleep(nanoseconds: 2_000_000_000)

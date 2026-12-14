@@ -35,3 +35,5 @@ jobs:
         run: ./test.sh
       - name: Package, mount and verify the installer
         run: ./package.sh
+      - name: Test installed upgrade and fresh launch on a disposable Mac
+        run: ./Tests/install-runner.sh

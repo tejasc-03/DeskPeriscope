@@ -32,6 +32,8 @@ jobs:
           ./build.sh --universal
           ./test.sh
           ./package.sh
+      - name: Check the packaged app on a fresh Mac runner
+        run: ./Tests/install-runner.sh
       - name: Stage a new release for review
         env:
           GH_TOKEN: ${{ github.token }}

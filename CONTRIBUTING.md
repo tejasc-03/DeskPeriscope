@@ -28,6 +28,26 @@ Save your work and quit DeskPeriscope first. Use a spare login session if you ne
 
 macOS may ask for screen recording access for interactive tests. The preview receiver stands in for iPhone Mirroring. To check real phone behavior, use non-sensitive content and a reversible gesture like scrolling a public page. Verify that hiding the preview stops capture and disables control.
 
+## Verify installation and updates
+
+Keep the [installation guide](docs/troubleshooting.md) open. Record the macOS version, processor, app version, how you installed it and which steps you actually tested. Use non-sensitive test windows. A separate login tests fresh preferences and permissions. A second Mac also tests other hardware.
+
+The [installation harness](Tests/install-runner.sh) runs only on a fresh GitHub-hosted macOS runner. It checks first launch, setup after replacing the previous app, and a hidden launch with setup complete. Browser security prompts, live permission grants and display layout still need the manual checks below.
+
+### First installation
+
+1. Use a spare Mac or a fresh login with no DeskPeriscope permissions. Download the release DMG through a browser so the test includes the normal first-open checks. A local build or command-line download can miss these checks.
+2. Copy to Applications, eject the disk and launch. Verify that setup is visible on the main display. Check the instructions for missing permissions before granting them.
+3. Allow Screen Recording only. Confirm a moving test window updates in the preview while Accessibility stays off. Check that hiding and showing the preview works.
+4. If testing window movement, grant Accessibility separately. Move and retrieve a test window. Quit and reopen, then check the desktop layout and each granted capability again.
+
+### Upgrade an existing installation
+
+1. On the earlier build, note which permissions work, the selected source and the arrangement of two virtual desktops. Bring important windows back and quit the app.
+2. Replace the app at the same path. Record whether each permission still works **before** changing any switches. Check the running app's permission labels and repeat the moving-window test.
+3. If a permission fails, record whether its row was missing, off or already on. Try the [per-app recovery steps](docs/troubleshooting.md#the-switch-is-on-but-access-still-fails) and report the result separately from permission retention.
+4. Test public DMG upgrades separately from local builds signed with a consistent identity. A signature check alone can't tell you whether macOS actually granted access.
+
 ## Before submitting
 
 - Keep the change focused and describe the behavior before and after.

@@ -6,7 +6,7 @@ mkdir -p build
 tmp=$(mktemp -d build/.site.XXXXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp"/media
-cp site/{index.html,style.css,icon.svg} "$tmp/"
+cp site/{index.html,style.css,icon.svg,poster.jpg} "$tmp/"
 for asset in desktop.png phone.png demo.mp4; do
     test -s "docs/media/$asset" || { echo "Missing docs/media/$asset" >&2; exit 1; }
     cp "docs/media/$asset" "$tmp/media/"

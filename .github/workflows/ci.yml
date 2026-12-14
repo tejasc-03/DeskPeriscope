@@ -15,7 +15,11 @@ concurrency:
 
 jobs:
   build-and-test:
-    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,6 +27,8 @@ jobs:
           persist-credentials: false
       - name: Show SDK and compiler
         run: |
+          uname -m
+          sw_vers -productVersion
           xcrun --show-sdk-version
           xcrun swiftc --version
       - name: Build and verify universal bundle
@@ -35,3 +41,5 @@ jobs:
         run: ./test.sh
       - name: Package, mount and verify the installer
         run: ./package.sh
+      - name: Test installed upgrade and fresh launch on a disposable Mac
+        run: ./Tests/install-runner.sh

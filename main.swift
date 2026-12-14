@@ -16,7 +16,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   let defaults = UserDefaults.standard
   let panel = Panel()
   var setup: SetupWindow?
-  var requestedAccessibility = false
+  let permissions = SetupPermissions()
   var canControlPhone: Bool {
     phone && panel.isVisible && panel.message.isHidden && retryAt == nil
       && feed?.pointer?.valid() == true
@@ -54,7 +54,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var lastPhone: pid_t?
   var moving = false
   var lastPermission = false
-  var permissionRequested = false
   func applicationDidFinishLaunching(_ note: Notification) {
     let firstLaunch = prepareSetup()
     trusted = WindowMover.allowed
@@ -235,6 +234,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
   }
   func togglePreview() { if panel.isVisible { hide() } else { show() } }
   func show() {
+    if permissions.needsInstallation { presentSetup(); return }
     if setup != nil { dismissSetup() }
     defaults.set(false, forKey: "hidden")
     if transition == .windowed
@@ -350,21 +350,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       }
     }
     f.start(id: selected, phone: phone)
-  }
-  func requestScreen() {
-    if !permissionRequested {
-      permissionRequested = true
-      if CGRequestScreenCaptureAccess() {
-        setup?.refresh()
-        if panel.isVisible { start() }
-        return
-      }
-    }
-    if let url = URL(
-      string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
-    {
-      NSWorkspace.shared.open(url)
-    }
   }
   @objc func changed() {
     pending?.cancel()
@@ -489,9 +474,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       block()
     } else {
       requestAccessibility()
-      notice(
-        "Turn on DeskPeriscope in Accessibility or Device Control and Data Access, then retry this action."
-      )
     }
   }
   func menu(_ sender: NSView) {

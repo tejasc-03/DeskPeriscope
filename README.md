@@ -6,36 +6,25 @@ Keep a browser, an agent's work, or your mirrored iPhone in view without giving 
 
 **macOS 15+** · **Swift and AppKit** · **[MIT license](LICENSE)** · **[Privacy](PRIVACY.md)**
 
-**[Download for Mac](https://github.com/tejasc-03/DeskPeriscope/releases/latest)** · [Build from source](#build-from-source) · [First desktop](#create-your-first-desktop) · [Phone mode](#use-iphone-mirroring) · [Contribute](CONTRIBUTING.md)
+**[Download for Mac](https://github.com/tejasc-03/DeskPeriscope/releases/latest)** · [Website](https://tejasc-03.github.io/DeskPeriscope/) · [Build from source](#build-from-source) · [Setup help](docs/troubleshooting.md) · [Contribute](CONTRIBUTING.md)
+
+**[Watch the 12-second recording](docs/media/demo.mp4)** of DeskPeriscope previewing sample data on Peek Desktop 2.
 
 ![Switching between a desktop dashboard and a phone weather screen](docs/media/demo.gif)
 
-*The demo uses the native panel with illustrative desktop and phone content and sample frame rates.* [Desktop still](docs/media/desktop.png) · [Phone still](docs/media/phone.png)
+*The animation above uses illustrative content and sample frame rates.* [Desktop still](docs/media/desktop.png) · [Phone still](docs/media/phone.png)
 
 ## Install without Xcode
 
-Download the **universal.dmg** from the [latest release](https://github.com/tejasc-03/DeskPeriscope/releases/latest) for Apple Silicon or Intel. Quit any running copy, open the disk image, drag DeskPeriscope into Applications, eject the disk and launch the app from Applications.
+Download the file ending in `-universal.dmg` from the [latest release](https://github.com/tejasc-03/DeskPeriscope/releases/latest) for Apple Silicon or Intel. Quit any running copy, open the disk image, drag DeskPeriscope into Applications, eject the disk and launch the app from Applications.
 
 The app is ad hoc signed and Apple hasn’t notarized it. If macOS can’t verify the developer, proceed only if you trust the download. Follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445) in System Settings → Privacy & Security. Stop if macOS reports malware or damage. Updates may require fresh permission grants.
 
-## Build from source
-
-Use Xcode 16 or later with the macOS 15 SDK or newer. In Terminal, run
-
-```sh
-git clone https://github.com/tejasc-03/DeskPeriscope.git
-cd DeskPeriscope
-./build.sh
-open build/DeskPeriscope.app
-```
-
-The default build uses an ad hoc signature. You can also drag the built app to Applications before opening it. Quit any previous copy before replacing it. macOS may ask for permissions again after a rebuild or move.
-
-### Permissions
+## Permissions
 
 On first launch, use **Review…** in the setup window. To return later, right-click the menu bar icon and choose **Setup & permissions…**.
 
-In **System Settings → Privacy & Security**, enable the permissions you need for the copy you run. If macOS asks to quit and reopen, do so.
+Under **System Settings → Privacy & Security**, enable the permissions you need. If DeskPeriscope is missing, click **+** below the relevant list and select **Applications → DeskPeriscope**. Choose **Quit & Reopen** if prompted, then check that setup says **Allowed**. [Missing app or switch already on?](docs/troubleshooting.md#deskperiscope-is-missing-from-the-list)
 
 | Permission | What it enables |
 | --- | --- |
@@ -47,16 +36,16 @@ DeskPeriscope processes frames locally. It doesn't save or upload your screen. [
 ## Create your first desktop
 
 1. Choose **New virtual desktop** in setup. You can also find it by right-clicking the picture-in-picture icon in the menu bar or clicking **…** in the preview.
-2. Open a regular window in an app you want to watch. In DeskPeriscope, choose **Move app window here** and select the app. This moves its first available window.
+2. Check the desktop arrangement in **System Settings → Displays** and drag a regular window past the edge of your main screen onto the new desktop. With Accessibility enabled, you can also choose **Move app window here** and select an app to move its first available window.
 3. Pin the preview to float across Spaces, or use **⌥⌘P** to hide it while the app continues running. Hiding stops capture and keeps the desktop connected.
-4. To retrieve the window, select its desktop and choose **Bring other windows back**. **Bring all windows back** also moves iPhone Mirroring and disables automatic phone placement.
+4. Drag the window back, or with Accessibility enabled, select its desktop and choose **Bring other windows back**. **Bring all windows back** also moves iPhone Mirroring and disables automatic phone placement.
 
 Each virtual desktop provides a 1280 × 720 workspace at 2× scale. You can also preview an existing secondary monitor. Display previews are read-only.
 
 > [!IMPORTANT]
 > Virtual desktops share your macOS login, files, cursor and keyboard focus. If an agent works in a browser on a virtual display, it can still affect your other windows. DeskPeriscope provides screen space only. It doesn't run or isolate agents.
 
-Arrange the monitors in **System Settings → Displays**. DeskPeriscope remembers positions and tries to restore them on launch. Quitting disconnects its virtual monitors. To stop one from returning, choose **Disconnect Peek Desktop** for that monitor before quitting.
+DeskPeriscope remembers positions and tries to restore them on launch. Quitting disconnects its virtual monitors. To stop one from returning, choose **Disconnect Peek Desktop** for that monitor before quitting.
 
 ## Use iPhone Mirroring
 
@@ -80,13 +69,10 @@ In full screen, move the pointer to the top edge to reveal the toolbar. Right-cl
 
 ## Troubleshooting
 
-| Symptom | What to try |
-| --- | --- |
-| A preview is blank | Check screen recording access for the running copy. If an older build is still listed, remove that entry and add the current app. Reopen it. |
-| The phone disappears | Reconnect in Apple's app. DeskPeriscope retries automatically while visible, up to 20 seconds apart. Choose **Retry preview** to try immediately. |
-| A window won't move | Check Accessibility, exit full screen and unminimize the window. Some apps restrict window movement. |
-| The phone image looks soft | Enlarge the source window. Automatic zoom looks for the English **Zoom In** menu item and may be unavailable in other languages. |
-| The frame counter says Idle | A still source can stop delivering frames. Move something on that display. The counter measures frames accepted by the renderer, independently of monitor refresh rate. |
+- [DeskPeriscope is missing from the permission list](docs/troubleshooting.md#deskperiscope-is-missing-from-the-list)
+- [The switch is on but access still fails](docs/troubleshooting.md#the-switch-is-on-but-access-still-fails)
+- [Updating an existing installation](docs/troubleshooting.md#after-an-update)
+- [Blank previews, phone quality, window movement and frame rate](docs/troubleshooting.md#preview-issues)
 
 The preview requests up to 60 fps and caps capture width at 3840 pixels. Actual delivery depends on the source and system load. Virtual display creation and some pointer operations use private macOS interfaces that can change with OS updates.
 
@@ -95,6 +81,19 @@ The preview requests up to 60 fps and caps capture width at 3840 pixels. Actual 
 1. Turn off **Launch at login** if enabled. Bring any windows you need back to your main display.
 2. Choose **Quit DeskPeriscope** in the menu bar and move the app to the Trash.
 3. Remove DeskPeriscope from the two permission lists above. To erase its saved layout and preferences too, run `defaults delete io.github.tejasc-03.DeskPeriscope` with the app closed.
+
+## Build from source
+
+Use Xcode 16 or later with the macOS 15 SDK or newer. In Terminal, run
+
+```sh
+git clone https://github.com/tejasc-03/DeskPeriscope.git
+cd DeskPeriscope
+./build.sh
+open build/DeskPeriscope.app
+```
+
+The default build uses an ad hoc signature. You can also drag the built app to Applications before opening it. Quit any previous copy before replacing it. macOS may ask for permissions again after a rebuild or move.
 
 ## How it works
 

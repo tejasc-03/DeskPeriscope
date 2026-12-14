@@ -1,16 +1,19 @@
 import AppKit
+import ScreenCaptureKit
 import SwiftUI
 
 /// Request access only when the user chooses a feature that needs it.
-private final class SetupPermissions: ObservableObject {
-  @Published var screen = false
-  @Published var accessibility = false
+final class SetupPermissions: ObservableObject {
+  let needsInstallation = SetupState.needsInstallation(Bundle.main.bundleURL)
+  @Published var screen = PermissionState()
+  @Published var accessibility = PermissionState()
 
   func refresh() {
+    guard !needsInstallation else { return }
     let capture = CGPreflightScreenCaptureAccess()
     let controls = WindowMover.allowed
-    if screen != capture { screen = capture }
-    if accessibility != controls { accessibility = controls }
+    if screen.allowed != capture { screen.allowed = capture }
+    if accessibility.allowed != controls { accessibility.allowed = controls }
   }
 }
 
@@ -23,7 +26,7 @@ private struct SetupContent: View {
   let finish: (_ create: Bool) -> Void
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 20) {
+    VStack(alignment: .leading, spacing: 16) {
       HStack(spacing: 14) {
         Image(nsImage: NSApp.applicationIconImage)
           .resizable().frame(width: 68, height: 68)
@@ -33,54 +36,83 @@ private struct SetupContent: View {
             .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
       }
-      GroupBox {
-        VStack(spacing: 14) {
-          permission(
-            "Screen Recording", symbol: "rectangle.on.rectangle",
-            text: "Required for live previews. Video stays on this Mac. Audio is off.",
-            allowed: access.screen, action: reviewScreen)
-          Divider()
-          permission(
-            "Accessibility", symbol: "cursorarrow.click",
-            text:
-              "Optional. Move windows, enlarge iPhone Mirroring or control the phone from your preview.",
-            allowed: access.accessibility, action: reviewAccessibility)
-        }.padding(12)
-      }
-      if !access.screen {
+      if access.needsInstallation {
+        Text("Install DeskPeriscope first").font(.headline)
         Text(
-          "In System Settings, turn on DeskPeriscope under Screen & System Audio Recording. Choose Quit & Reopen if prompted."
+          "Quit this copy. Drag DeskPeriscope from the disk image into Applications, eject the disk, then open the app from Applications to review permissions."
         )
         .fixedSize(horizontal: false, vertical: true)
-      } else if !access.accessibility {
-        Text(
-          "To enable window controls, turn on DeskPeriscope under Accessibility or Device Control and Data Access. You can skip this for viewing."
-        )
-        .fixedSize(horizontal: false, vertical: true)
-      }
-      HStack(alignment: .firstTextBaseline, spacing: 8) {
-        Image(systemName: "pip").foregroundStyle(.secondary)
-        Text(
-          shortcut
-            ? "Press ⌥⌘P to show or hide the preview. Right-click the menu bar icon for controls."
-            : "Click the menu bar icon to show or hide the preview. Right-click for controls."
-        )
-        .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-      }
-      HStack {
-        Spacer()
-        if canCreate {
-          Button("New virtual desktop") { finish(true) }
+        Button("Open Applications") {
+          NSWorkspace.shared.open(URL(fileURLWithPath: "/Applications", isDirectory: true))
         }
-        Button("Open preview") { finish(false) }.keyboardShortcut(.defaultAction)
-      }.controlSize(.large)
+      } else {
+        GroupBox {
+          VStack(spacing: 14) {
+            permission(
+              "Screen Recording", symbol: "rectangle.on.rectangle",
+              text: "For live previews, enable Screen & System Audio Recording. Audio stays off.",
+              state: access.screen, action: reviewScreen)
+            Divider()
+            permission(
+              "Accessibility", symbol: "cursorarrow.click",
+              text:
+                "Optional for moving windows, phone zoom and control. Also called Device Control and Data Access.",
+              state: access.accessibility, action: reviewAccessibility)
+          }.padding(12)
+        }
+        if !access.screen.allowed || !access.accessibility.allowed {
+          VStack(alignment: .leading, spacing: 6) {
+            Text("Missing from System Settings?").fontWeight(.semibold)
+            Text(
+              "Copy the app path. In the permission list, click +, press ⇧⌘G, paste the path and press Return. Choose Open, then enable DeskPeriscope."
+            )
+            Text(
+              "If already on, quit and reopen the app. Still blocked? Remove only DeskPeriscope with − and add this copy again."
+            )
+            .foregroundStyle(.secondary)
+            HStack {
+              Button("Copy App Path") {
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setString(Bundle.main.bundleURL.path, forType: .string)
+              }
+              Button("Show in Finder") {
+                NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+              }
+            }.padding(.top, 3)
+          }.font(.callout).fixedSize(horizontal: false, vertical: true)
+        }
+      }
+      if !access.needsInstallation {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+          Image(systemName: "pip").foregroundStyle(.secondary)
+          Text(
+            shortcut
+              ? "Press ⌥⌘P to show or hide the preview. Right-click the menu bar icon for controls."
+              : "Click the menu bar icon to show or hide the preview. Right-click for controls."
+          )
+          .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+        HStack {
+          Spacer()
+          if canCreate {
+            Button("New virtual desktop") { finish(true) }
+          }
+          Button("Open preview") { finish(false) }.keyboardShortcut(.defaultAction)
+        }.controlSize(.large)
+      } else {
+        HStack {
+          Spacer()
+          Button("Quit DeskPeriscope") { NSApp.terminate(nil) }
+        }
+      }
     }
     .padding(.horizontal, 28).padding(.bottom, 26).padding(.top, 8)
-    .frame(width: 500)
+    .frame(width: 540)
   }
 
   private func permission(
-    _ title: String, symbol: String, text: String, allowed: Bool,
+    _ title: String, symbol: String, text: String, state: PermissionState,
     action: @escaping () -> Void
   ) -> some View {
     HStack(spacing: 12) {
@@ -91,20 +123,21 @@ private struct SetupContent: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       Spacer(minLength: 0)
-      if allowed {
+      if state.allowed {
         Label("Allowed", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
       } else {
-        Button("Review…", action: action)
-          .accessibilityLabel("Review \(title) access")
+        Button(state.requested ? "Open Settings…" : "Review…", action: action)
+          .accessibilityLabel(state.requested ? "Open \(title) settings" : "Review \(title) access")
       }
     }
   }
 }
 
 final class SetupWindow: NSWindow {
-  private let permissions = SetupPermissions()
+  private let permissions: SetupPermissions
 
   init(controller: Controller) {
+    permissions = controller.permissions
     let content = SetupContent(
       access: permissions, shortcut: controller.hotkey != nil,
       canCreate: controller.owned.count < 3,
@@ -139,15 +172,7 @@ extension Controller {
     #if PREVIEW_TEST || MONITOR_TEST || SPACE_TEST
       return false
     #else
-      // Older releases persisted these settings before the setup screen existed.
-      // Persist a pending setup before macOS can restart us to apply permission.
-      if defaults.object(forKey: "setupComplete") == nil {
-        let existing = ["phoneHome", "target", "slots", "hidden"].contains {
-          defaults.object(forKey: $0) != nil
-        }
-        defaults.set(existing, forKey: "setupComplete")
-      }
-      return !defaults.bool(forKey: "setupComplete")
+      return SetupState.needsSetup(defaults, needsInstallation: permissions.needsInstallation)
     #endif
   }
 
@@ -173,13 +198,43 @@ extension Controller {
     setup = nil
   }
 
+  func requestScreen() {
+    if setup?.isVisible != true { presentSetup() }
+    guard !permissions.needsInstallation else { return }
+    permissions.refresh()
+    switch permissions.screen.review() {
+    case .allowed:
+      if panel.isVisible && !lastPermission { start() }
+    case .settings:
+      openPrivacySettings("Privacy_ScreenCapture")
+    case .request:
+      // Ask through the same framework as the preview, only on explicit review.
+      // Enumerating sources never starts a stream. If declined, keep the manual
+      // steps available without launching Settings over a system consent sheet.
+      Task { @MainActor [weak self] in
+        _ = try? await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+        guard let self else { return }
+        self.permissions.refresh()
+        if self.permissions.screen.allowed && self.panel.isVisible && !self.lastPermission {
+          self.start()
+        }
+      }
+    }
+  }
+
   func requestAccessibility() {
-    if !requestedAccessibility {
-      requestedAccessibility = true
-      WindowMover.request()
-    } else if let url = URL(
-      string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
-    {
+    if setup?.isVisible != true { presentSetup() }
+    guard !permissions.needsInstallation else { return }
+    permissions.refresh()
+    switch permissions.accessibility.review() {
+    case .allowed: return
+    case .request: WindowMover.request()
+    case .settings: openPrivacySettings("Privacy_Accessibility")
+    }
+  }
+
+  private func openPrivacySettings(_ pane: String) {
+    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane)") {
       NSWorkspace.shared.open(url)
     }
   }

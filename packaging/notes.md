@@ -1,3 +1,5 @@
+Right-click the menu bar icon and choose **Bring specific window back** to return one window to the main display. DeskPeriscope tries to restore native full screen automatically.
+
 ## Install on macOS 15 or later
 
 Download the **universal.dmg** file below for Apple Silicon or Intel. No Xcode or Terminal is required.

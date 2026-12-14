@@ -12,7 +12,7 @@ final class Command: NSMenuItem {
   required init(coder: NSCoder) { fatalError() }
   @objc func call() { run() }
 }
-final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
+final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
   let defaults = UserDefaults.standard
   let panel = Panel()
   var setup: SetupWindow?
@@ -384,7 +384,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       }
     }
     if panel.isVisible && !lastPermission && CGPreflightScreenCaptureAccess() { start() }
-    guard defaults.bool(forKey: "auto"), WindowMover.allowed, let dest = phoneHome,
+    guard !returningWindow, defaults.bool(forKey: "auto"), WindowMover.allowed, let dest = phoneHome,
       dest.number != CGMainDisplayID()
     else { return }
     guard
@@ -476,6 +476,39 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       requestAccessibility()
     }
   }
+  private var returningWindow = false
+
+  func menuNeedsUpdate(_ menu: NSMenu) {
+    menu.removeAllItems()
+    guard WindowMover.allowed else {
+      menu.addItem(Command("Allow Accessibility…") { self.requestAccessibility() })
+      return
+    }
+    let choices = WindowMover.choices()
+    for screen in NSScreen.screens {
+      let group = choices.filter { $0.display.number == screen.number }
+      guard !group.isEmpty else { continue }
+      menu.addItem(.sectionHeader(title: screen.localizedName))
+      for choice in group {
+        menu.addItem(Command(choice.label) {
+          guard !self.returningWindow else { return }
+          self.access {
+            self.returningWindow = true
+            Task { @MainActor in
+              defer { self.returningWindow = false }
+              if let error = await choice.operation().run() {
+                self.notice(error)
+              } else if choice.app.bundleIdentifier == WindowMover.phone {
+                self.defaults.set(false, forKey: "auto")
+              }
+            }
+          }
+        })
+      }
+    }
+    if menu.items.isEmpty { menu.addItem(.sectionHeader(title: "No secondary windows found")) }
+  }
+
   func menu(_ sender: NSView) {
     let m = NSMenu()
     func add(_ title: String, _ checked: Bool = false, _ block: @escaping () -> Void) {
@@ -539,6 +572,15 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate {
       }
     }
     if owned.count < 3 { add("New virtual desktop") { self.createNext() } }
+    if NSScreen.screens.count > 1 {
+      let item = NSMenuItem(title: "Bring specific window back", action: nil, keyEquivalent: "")
+      let submenu = NSMenu()
+      submenu.addItem(.sectionHeader(title: "Looking for windows…"))
+      submenu.delegate = self
+      item.submenu = submenu
+      item.isEnabled = !returningWindow
+      m.addItem(item)
+    }
     for n in owned.keys.sorted() { add("Disconnect Peek Desktop \(n)") { self.disconnect(n) } }
     if let dest = screen, dest.number != CGMainDisplayID() {
       section("Windows  ·  " + dest.localizedName)

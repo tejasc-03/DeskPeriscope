@@ -50,7 +50,7 @@ The [ad hoc signature can change between builds](https://developer.apple.com/doc
 | Blank display | Confirm **Screen Recording** shows **Allowed**. Select a connected desktop with a visible window and choose **Retry preview**. |
 | Phone is missing or paused | Reconnect in Apple's iPhone Mirroring app first. DeskPeriscope retries while visible, up to 20 seconds apart. Choose **Retry preview** to try immediately. |
 | Phone image looks soft | Enlarge the source window in iPhone Mirroring. Automatic zoom looks for the English **Zoom In** menu item and may be unavailable in other languages. |
-| Window won't move | Check Accessibility, exit full screen and unminimize the window. Some apps restrict window movement. |
+| Window won't move | Check Accessibility and unminimize the window. Use **Bring specific window back** for native full screen. If the app uses a custom player mode or refuses to move, exit full screen manually and try again. |
 | Preview ignores clicks | Right-click the menu bar icon and turn off **Click through preview**. Display previews are read-only. For phone gestures, see [Control iPhone](../README.md#use-iphone-mirroring). |
 | Frame counter says Idle | Move something on the selected display. A still source can stop delivering frames. The counter measures frames the renderer accepts, independently of monitor refresh rate. |
 

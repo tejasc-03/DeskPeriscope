@@ -38,7 +38,9 @@ DeskPeriscope processes frames locally. It doesn't save or upload your screen. [
 1. Choose **New virtual desktop** in setup. You can also find it by right-clicking the picture-in-picture icon in the menu bar or clicking **…** in the preview.
 2. Check the desktop arrangement in **System Settings → Displays** and drag a regular window past the edge of your main screen onto the new desktop. With Accessibility enabled, you can also choose **Move app window here** and select an app to move its first available window.
 3. Pin the preview to float across Spaces, or use **⌥⌘P** to hide it while the app continues running. Hiding stops capture and keeps the desktop connected.
-4. Drag the window back, or with Accessibility enabled, select its desktop and choose **Bring other windows back**. **Bring all windows back** also moves iPhone Mirroring and disables automatic phone placement.
+4. Right-click the menu bar icon and choose **Bring specific window back**. Pick the window under its display name. DeskPeriscope brings it to the main display and restores native full screen when supported. Returning iPhone Mirroring itself turns off automatic phone placement.
+
+To retrieve several windows, select their desktop and choose **Bring other windows back**. **Bring all windows back** also moves iPhone Mirroring and disables automatic phone placement.
 
 Each virtual desktop provides a 1280 × 720 workspace at 2× scale. You can also preview an existing secondary monitor. Display previews are read-only.
 

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f9ff">
+  <title>DeskPeriscope — Virtual displays and floating previews for Mac</title>
+  <meta name="description" content="Create up to three virtual monitors on your Mac. Keep a browser, a build, or iPhone Mirroring in a floating preview. Free, open source, and local.">
+  <meta property="og:title" content="DeskPeriscope for Mac">
+  <meta property="og:description" content="A second screen in a window. Preview a virtual desktop or iPhone Mirroring while you work.">
+  <meta property="og:image" content="https://tejasc-03.github.io/DeskPeriscope/media/desktop.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="icon.svg" width="38" height="38" alt="">DeskPeriscope</a>
+    <nav aria-label="Main">
+      <a href="#demo">Demo</a>
+      <a href="#setup">Setup</a>
+      <a href="#help">Help</a>
+      <a class="source" href="https://github.com/tejasc-03/DeskPeriscope">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <div class="hero">
+      <svg class="waves" aria-hidden="true" viewBox="0 0 1500 440" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="sea">
+            <stop stop-color="#b5c7ff" stop-opacity="0"/>
+            <stop offset=".55" stop-color="#bfbbff" stop-opacity=".48"/>
+            <stop offset="1" stop-color="#7fdfd9" stop-opacity=".7"/>
+          </linearGradient>
+          <path id="swell" d="M0 348 C480 560 760 52 1150 132 S1550 83 1600 -88"/>
+          <g id="current" fill="none" stroke="url(#sea)" stroke-width="1">
+            <use href="#swell"/><use href="#swell" y="12"/><use href="#swell" y="24"/><use href="#swell" y="36"/>
+          </g>
+        </defs>
+        <use href="#current"/><use href="#current" y="48"/><use href="#current" y="96"/>
+        <use href="#current" y="144"/><use href="#current" y="192"/><use href="#current" y="240"/>
+        <use href="#current" y="288"/><use href="#current" y="336"/>
+      </svg>
+      <div class="wrap intro">
+        <div class="lead">
+          <p class="eyebrow">Free and open source for Mac</p>
+          <h1>A second screen<br><span>in a window.</span></h1>
+          <p class="pitch">Give a browser or a build its own virtual monitor. Keep it in view alongside your work, or switch the floating preview to your iPhone.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/tejasc-03/DeskPeriscope/releases/latest">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+              Download for Mac
+            </a>
+            <a class="watch" href="#demo">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M10 7.6 16.5 12 10 16.4Z"/></svg>
+              Watch demo
+            </a>
+          </div>
+          <p class="small">macOS 15+ · Apple Silicon and Intel<br>Ad hoc signed · <a href="#setup">Read before installing</a></p>
+        </div>
+        <fieldset class="showcase">
+          <legend class="sr">Choose a sample preview</legend>
+          <input class="sr" id="desktop" type="radio" name="preview" checked>
+          <label for="desktop">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/></svg>
+            Virtual desktop
+          </label>
+          <input class="sr" id="phone" type="radio" name="preview">
+          <label for="phone">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M11 18.5h2"/></svg>
+            iPhone Mirroring
+          </label>
+          <div class="stage">
+            <div class="screen desktop">
+              <img src="media/desktop.png" width="1900" height="1320" fetchpriority="high" alt="Example desktop preview with a dashboard and a terminal showing completed tests.">
+            </div>
+            <div class="screen phone">
+              <img src="media/phone.png" width="1900" height="1320" alt="Example iPhone Mirroring preview showing a weather forecast in landscape.">
+            </div>
+          </div>
+          <p class="small">Illustrative previews with sample data</p>
+        </fieldset>
+      </div>
+    </div>
+    <section class="wrap demo" id="demo">
+      <div>
+        <p class="eyebrow">Live demo</p>
+        <h2>Keep an eye on a dashboard.</h2>
+        <p>Watch DeskPeriscope preview a running dashboard on Peek Desktop 2. You can pin the preview across Spaces or hide it with <kbd aria-label="Option Command P">⌥⌘P</kbd> while the dashboard keeps running.</p>
+        <p>Choose from up to three virtual monitors, an existing second display, or Apple’s iPhone Mirroring window. The preview shows one source at a time.</p>
+      </div>
+      <figure>
+        <video controls playsinline preload="metadata" aria-label="DeskPeriscope previewing a live dashboard on Peek Desktop 2" src="media/demo.mp4">
+          <a href="media/demo.mp4">Open demo video</a>
+        </video>
+        <figcaption><span>DeskPeriscope on macOS</span><a href="media/demo.mp4">Open video <span aria-hidden="true">↗</span></a></figcaption>
+      </figure>
+    </section>
+    <section id="setup">
+      <div class="wrap">
+        <p class="eyebrow">Getting started</p>
+        <h2>From download to first preview</h2>
+        <ol>
+          <li>
+            <h3>Install the app</h3>
+            <p>Download the <a href="https://github.com/tejasc-03/DeskPeriscope/releases/latest">universal DMG</a>. Open it, drag DeskPeriscope to Applications, then eject the disk and open the app from Applications.</p>
+          </li>
+          <li>
+            <h3>Allow the preview</h3>
+            <p>Review Screen Recording in setup. In System Settings → Privacy &amp; Security, enable DeskPeriscope under Screen &amp; System Audio Recording. Quit and reopen if prompted.</p>
+          </li>
+          <li>
+            <h3>Choose a source</h3>
+            <p>Select <strong>New virtual desktop</strong>. Use the menu bar icon to move a window there, or select <strong>Phone</strong> to view your connected iPhone. Display previews are read-only.</p>
+          </li>
+        </ol>
+        <aside>
+          <h3>About the first launch</h3>
+          <p>Apple hasn’t notarized this build. If macOS can’t verify the developer, follow
+            <a href="https://support.apple.com/en-us/102445">Apple’s Open Anyway instructions</a> only if you trust the source. Stop if macOS reports malware or damage. You can also <a href="https://github.com/tejasc-03/DeskPeriscope#build-from-source">build from source</a>.</p>
+        </aside>
+      </div>
+    </section>
+    <section class="wrap help" id="help">
+      <div>
+        <p class="eyebrow">Help</p>
+        <h2>Good to know</h2>
+        <a href="https://github.com/tejasc-03/DeskPeriscope/blob/main/docs/troubleshooting.md">Troubleshooting guide <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>What if DeskPeriscope is missing from Settings?</summary>
+          <p>In the permission list, click <strong>+</strong> and select <strong>DeskPeriscope.app</strong> in Applications. Enable the switch and reopen the app. If access stops working after an update, you may need to remove the old entry and add the new copy.</p>
+        </details>
+        <details>
+          <summary>Why does it ask for Accessibility?</summary>
+          <p>Accessibility lets the app move windows, zoom iPhone Mirroring and relay pointer gestures when you opt in. It’s optional for viewing. Some macOS versions call it <strong>Device Control and Data Access</strong>.</p>
+        </details>
+        <details>
+          <summary>Does it record or upload my screen?</summary>
+          <p>DeskPeriscope processes video locally in memory with audio off. It doesn’t save or upload frames. Hiding the preview stops capture. Notifications can still appear in the preview when you share your screen. <a href="https://github.com/tejasc-03/DeskPeriscope/blob/main/PRIVACY.md">Read the privacy notes</a>.</p>
+        </details>
+        <details>
+          <summary>Can I watch an AI agent on another desktop?</summary>
+          <p>Yes. Move its browser window to a virtual desktop to watch it work. All desktops share your macOS login, files, pointer and keyboard focus. DeskPeriscope doesn’t isolate the agent or limit its access.</p>
+        </details>
+        <details>
+          <summary>What does phone mode require?</summary>
+          <p>First connect your iPhone through Apple’s iPhone Mirroring app on a compatible Mac. Apple handles pairing and authentication. Optional phone control supports clicks, drags and scrolling. Virtual display creation and phone controls use private macOS interfaces that can change after system updates.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="./"><img src="icon.svg" width="30" height="30" alt="">DeskPeriscope</a>
+    <nav aria-label="Project">
+      <a href="https://github.com/tejasc-03/DeskPeriscope/blob/main/LICENSE">MIT license</a>
+      <a href="https://github.com/tejasc-03/DeskPeriscope/blob/main/CONTRIBUTING.md">Contribute</a>
+      <a href="https://github.com/tejasc-03/DeskPeriscope/issues">Issues</a>
+    </nav>
+  </footer>
+</body>
+</html>

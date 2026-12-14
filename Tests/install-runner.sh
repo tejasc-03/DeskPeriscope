@@ -13,8 +13,8 @@ app="$dir/Applications/DeskPeriscope.app"
 mkdir "$dir/Applications" "$dir/mount"
 xcrun swiftc Tests/InstalledApp.swift -o "$dir/check"
 curl -fsSL --retry 3 --max-time 90 -o "$dir/previous.dmg" \
-  https://github.com/tejasc-03/DeskPeriscope/releases/download/v1.4.1/DeskPeriscope-1.4.1-universal.dmg
-echo "b4a70a95ef73822697e6c97066746d897c63616a6df4343ee4b2dc9f66caa936  $dir/previous.dmg" | shasum -a 256 -c -
+  https://github.com/tejasc-03/DeskPeriscope/releases/download/v1.4.2/DeskPeriscope-1.4.2-universal.dmg
+echo "5bf4910b0910ed14920ddc92038315f49e4b1ef80aae1f2b5c39a1c193d8a328  $dir/previous.dmg" | shasum -a 256 -c -
 install_image() {
     hdiutil attach -readonly -quiet -nobrowse -noautoopen -mountpoint "$dir/mount" "$1"
     ditto "$dir/mount/DeskPeriscope.app" "$app"

@@ -1,4 +1,4 @@
-Right-click the menu bar icon and choose **Bring specific window back** to return one window to the main display. DeskPeriscope tries to restore native full screen automatically.
+Enable **Keep new windows off Peek** in the menu to return newly opened standard windows to your main display. Auto-placement now checks iPhone Mirroring again when its window reopens in the same session.
 
 ## Install on macOS 15 or later
 

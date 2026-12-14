@@ -6,11 +6,17 @@ Keep a browser, an agent's work, or your mirrored iPhone in view without giving 
 
 **macOS 15+** · **Swift and AppKit** · **[MIT license](LICENSE)** · **[Privacy](PRIVACY.md)**
 
-[Build from source](#build-from-source) · [First desktop](#create-your-first-desktop) · [Phone mode](#use-iphone-mirroring) · [Contribute](CONTRIBUTING.md)
+**[Download for Mac](https://github.com/tejasc-03/DeskPeriscope/releases/latest)** · [Build from source](#build-from-source) · [First desktop](#create-your-first-desktop) · [Phone mode](#use-iphone-mirroring) · [Contribute](CONTRIBUTING.md)
 
 ![Switching between a desktop dashboard and a phone weather screen](docs/media/demo.gif)
 
 *The demo uses the native panel with illustrative desktop and phone content and sample frame rates.* [Desktop still](docs/media/desktop.png) · [Phone still](docs/media/phone.png)
+
+## Install without Xcode
+
+Download the **universal.dmg** from the [latest release](https://github.com/tejasc-03/DeskPeriscope/releases/latest) for Apple Silicon or Intel. Quit any running copy, open the disk image, drag DeskPeriscope into Applications, eject the disk and launch the app from Applications.
+
+The app is ad hoc signed and Apple hasn’t notarized it. If macOS can’t verify the developer, proceed only if you trust the download. Follow [Apple’s Open Anyway instructions](https://support.apple.com/en-us/102445) in System Settings → Privacy & Security. Stop if macOS reports malware or damage. Updates may require fresh permission grants.
 
 ## Build from source
 

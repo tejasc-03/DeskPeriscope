@@ -37,3 +37,9 @@ macOS may ask for screen recording access for interactive tests. The preview rec
 - Leave generated app bundles, local preferences, screenshots of private content and signing material out of commits.
 
 By contributing, you agree that your contribution is available under the project's [MIT license](LICENSE).
+
+## Package a release
+
+Run `./build.sh --universal && ./test.sh && ./package.sh` on macOS with Xcode and Python 3. Packaging installs hash-pinned Python wheels in a temporary environment. It mounts the image, checks the Applications link, copies the app out and verifies the signature, both architectures and deployment targets. The disk image and SHA-256 file appear in `build/`.
+
+After CI passes on main, tag the version from Info.plist with a leading v and push that tag. The release workflow checks the version and ancestry, rebuilds and tests, then uploads the image and checksum to a draft GitHub release. Download both files, run `shasum -a 256 -c *.dmg.sha256` in their directory, inspect the Finder layout and launch a copy after ejecting. Publish the reviewed draft manually. Use a new version for corrections to published releases.

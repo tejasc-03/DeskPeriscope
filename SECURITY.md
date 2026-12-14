@@ -13,4 +13,4 @@ Reports against the latest source are most helpful. If you're on an older build,
 - A virtual monitor shares your existing Mac session. It provides no isolation for untrusted apps or agents.
 - Screen recording and Accessibility grant broad access. Review the code you build and only enable permissions for a copy you trust.
 - Virtual monitors and phone gestures use private macOS interfaces. If input behaves unexpectedly, hide the preview, quit DeskPeriscope and disable its Accessibility access in System Settings.
-- The default local build uses ad hoc signing. It provides no proof of publisher identity.
+- The default local build and downloadable disk image contain an ad hoc signed app without Apple notarization. It provides no proof of publisher identity.

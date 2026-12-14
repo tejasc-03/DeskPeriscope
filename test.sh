@@ -6,7 +6,7 @@ target="$(uname -m)-apple-macosx15.0"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 
-for script in build.sh test*.sh; do bash -n "$script"; done
+for script in build.sh package.sh test*.sh; do bash -n "$script"; done
 xcrun swiftc -target "$target" -swift-version 5 Quality.swift Screens.swift Tests/QualityTests.swift -o "$out/QualityTests"
 "$out/QualityTests"
 xcrun swiftc -target "$target" -swift-version 5 Pointer.swift Tests/PointerMappingTests.swift -o "$out/PointerMappingTests"

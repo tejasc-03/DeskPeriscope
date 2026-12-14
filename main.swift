@@ -51,11 +51,13 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   var floating: Bool { defaults.bool(forKey: "floatAcrossSpaces") }
   var pending: DispatchWorkItem?
   var timer: Timer?
-  var lastPhone: pid_t?
+  let placement = Placement()
   var moving = false
   var lastPermission = false
   func applicationDidFinishLaunching(_ note: Notification) {
     let firstLaunch = prepareSetup()
+    placement.owns = { [weak self] in self?.owns($0) == true }
+    placement.update()
     trusted = WindowMover.allowed
     defaults.register(defaults: ["phone": true])
     if defaults.string(forKey: "phoneHome") == nil {
@@ -357,7 +359,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
       guard let self else { return }
       self.selectFallback()
       self.savePositions()
-      self.lastPhone = nil
       if self.panel.isVisible && (self.transition == .windowed || self.transition == .full) {
         self.start()
       }
@@ -390,15 +391,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     guard
       let app = NSRunningApplication.runningApplications(withBundleIdentifier: WindowMover.phone)
         .first
-    else {
-      lastPhone = nil
-      return
-    }
-    if lastPhone != app.processIdentifier
-      && WindowMover.moveFirst(app, to: dest, onlyIfOutside: true)
-    {
-      lastPhone = app.processIdentifier
-    }
+    else { return }
+    _ = WindowMover.moveFirst(app, to: dest, onlyIfOutside: true)
   }
   func notice(_ text: String) {
     if !panel.isVisible { show() }
@@ -562,6 +556,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
       add("Allow Accessibility for zoom and control…") { self.requestAccessibility() }
     }
     section("Desktops")
+    add("Keep new windows off Peek", defaults.bool(forKey: "physicalWindows")) {
+      self.access {
+        self.defaults.set(!self.defaults.bool(forKey: "physicalWindows"), forKey: "physicalWindows")
+        self.placement.update()
+      }
+    }
     for s in NSScreen.screens where s.number != CGMainDisplayID() {
       let slot = owned.first(where: { $0.value.number == s.number })?.key
       let shortcut = slot.flatMap { keys[$0] != nil ? "   ⌃⌥⌘" + String($0) : nil } ?? ""
@@ -586,7 +586,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
       section("Windows  ·  " + dest.localizedName)
       add("Use as iPhone home", phoneHome?.number == dest.number) {
         self.defaults.set(self.displayKey(dest), forKey: "phoneHome")
-        self.lastPhone = nil
         self.poll()
       }
       add("Move iPhone Mirroring here") {
@@ -611,7 +610,6 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         } else {
           self.access {
             self.toggle("auto")
-            self.lastPhone = nil
             self.poll()
           }
         }
@@ -623,7 +621,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         sub.addItem(
           Command(app.localizedName ?? "App") {
             self.access {
-              if !WindowMover.moveFirst(app, to: dest) {
+              if let window = WindowMover.windows(app).first, WindowMover.move(window, to: dest) {
+                self.placement.allow(window)
+              } else {
                 self.notice("No movable window. Exit full screen and retry.")
               }
             }

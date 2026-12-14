@@ -7,28 +7,77 @@ struct PlacementHistory {
     let pid: pid_t
     let number: CGWindowID
   }
-  private var observed = [ID: TimeInterval]()
+  // A window is fresh for a moment after it first appears. One that shows up on a
+  // virtual display while fresh is owed a return, and stays owed while its app is too
+  // busy starting to answer Accessibility. A settled window is left alone until the
+  // display arrangement changes. A kept window was placed on purpose.
+  private enum State: Equatable {
+    case fresh(until: TimeInterval, returns: Int)
+    case owed(until: TimeInterval, retry: TimeInterval, returns: Int)
+    case settled
+    case kept
+  }
+  private var observed = [ID: State]()
   private var layout = [CGDirectDisplayID: CGRect]()
+  static let settle: TimeInterval = 2
+  static let patience: TimeInterval = 30
+  static let attempts = 3
 
   mutating func begin(_ screens: [CGDirectDisplayID: CGRect]) {
     if screens != layout {
       layout = screens
-      observed = observed.filter { $0.value == -.infinity }
+      observed = observed.filter { $0.value == .kept }
     }
   }
 
   mutating func shouldReturn(_ id: ID, virtual: Bool, now: TimeInterval,
                              explicit: Bool) -> Bool {
-    let deadline = observed[id] ?? (now + 2)
-    observed[id] = explicit ? -.infinity : deadline
-    return virtual && !explicit && now <= deadline
+    if explicit {
+      observed[id] = .kept
+      return false
+    }
+    switch observed[id] ?? .fresh(until: now + Self.settle, returns: 0) {
+    case .settled, .kept:
+      return false
+    case .fresh(let until, let returns):
+      guard now <= until else {
+        observed[id] = .settled
+        return false
+      }
+      guard virtual else {
+        observed[id] = .fresh(until: until, returns: returns)
+        return false
+      }
+      observed[id] = .owed(until: now + Self.patience, retry: now, returns: returns)
+      return true
+    case .owed(let until, let retry, let returns):
+      guard virtual, now <= until else {
+        observed[id] = .settled
+        return false
+      }
+      guard now >= retry else { return false }
+      // Check every pass at first, then about once a second, so a busy app's
+      // Accessibility timeouts cannot stall the preview.
+      let early = until - now > Self.patience - Self.settle
+      observed[id] = .owed(until: until, retry: early ? now : now + 1, returns: returns)
+      return true
+    }
+  }
+
+  // The window was sent back. Watch briefly in case its app restores the old frame,
+  // but stop after a few rounds instead of fighting an app that insists.
+  mutating func returned(_ id: ID, now: TimeInterval) {
+    var count = 1
+    if case .owed(_, _, let returns)? = observed[id] { count = returns + 1 }
+    observed[id] = count >= Self.attempts ? .settled
+      : .fresh(until: now + Self.settle, returns: count)
   }
 
   mutating func finish(_ live: Set<ID>) {
     observed = observed.filter { live.contains($0.key) }
   }
 
-  mutating func keep(_ id: ID) { observed[id] = -.infinity }
+  mutating func keep(_ id: ID) { observed[id] = .kept }
 }
 
 final class Placement {
@@ -101,7 +150,7 @@ final class Placement {
       guard WindowMover.attribute(window, "AXFullScreen") != true,
         WindowMover.attribute(window, kAXMinimizedAttribute) != true,
         WindowMover.attribute(window, kAXSubroleAttribute) == kAXStandardWindowSubrole else { continue }
-      _ = WindowMover.move(window, to: main)
+      if WindowMover.move(window, to: main) { history.returned(id, now: now) }
     }
     history.finish(live)
   }

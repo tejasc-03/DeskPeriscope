@@ -42,7 +42,7 @@ DeskPeriscope processes frames locally. It doesn't save or upload your screen. [
 
 To retrieve several windows, select their desktop and choose **Bring other windows back**. **Bring all windows back** also moves iPhone Mirroring and disables automatic phone placement.
 
-**Keep new windows off Peek** is optional and requires Accessibility. When an ordinary app window opens on a Peek display, DeskPeriscope tries to move it to the main display without activating it. You can still use **Move app window here** or drag an existing window over. iPhone Mirroring follows its own auto-placement setting. The check also runs when enabled and when display arrangements change. Full-screen windows, system dialogs and apps that block Accessibility may stay where they opened.
+**Keep new windows off Peek** is optional and requires Accessibility. When an ordinary app window opens on a Peek display, DeskPeriscope tries to move it to the main display without activating it. You can still use **Move app window here** or drag an existing window over. iPhone Mirroring follows its own auto-placement setting. The check also runs when enabled and when display arrangements change. If an app is still starting and cannot answer yet, DeskPeriscope keeps trying for about 30 seconds. Full-screen windows, system dialogs and apps that block Accessibility may stay where they opened.
 
 Each virtual desktop provides a 1280 × 720 workspace at 2× scale. You can also preview an existing secondary monitor. Display previews are read-only.
 

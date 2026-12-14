@@ -25,11 +25,13 @@ jobs:
         run: |
           xcrun --show-sdk-version
           xcrun swiftc --version
-      - name: Build and verify local bundle
+      - name: Build and verify universal bundle
         run: |
-          ./build.sh
+          ./build.sh --universal
           codesign --verify --strict 'build/DeskPeriscope.app'
           xcrun vtool -show-build build/DeskPeriscope.app/Contents/MacOS/DeskPeriscope | grep -E 'minos 15(\.0)?$'
           test "$(plutil -extract CFBundleIdentifier raw 'build/DeskPeriscope.app/Contents/Info.plist')" = 'io.github.tejasc-03.DeskPeriscope'
       - name: Run headless tests and check interactive harnesses
         run: ./test.sh
+      - name: Package, mount and verify the installer
+        run: ./package.sh

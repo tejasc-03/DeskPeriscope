@@ -1,0 +1,43 @@
+name: Release DMG
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref_type == 'tag' && github.event.deleted == false
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Require a matching version on main
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw Info.plist)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$GITHUB_REF_NAME" = "v$version"
+          git merge-base --is-ancestor HEAD origin/main
+      - name: Build universal app, test on runner and verify both slices
+        run: |
+          ./build.sh --universal
+          ./test.sh
+          ./package.sh
+      - name: Stage a new release for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          file="build/DeskPeriscope-$version-universal.dmg"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --draft \
+            --title "DeskPeriscope $version" --notes-file packaging/notes.md \
+            "$file" "$file.sha256"

@@ -2,7 +2,12 @@
 # Builds locally. No installation, keychain edits, launch, or permission prompts.
 set -euo pipefail
 cd "$(dirname "$0")"
-target="$(uname -m)-apple-macosx15.0"
+architectures=("$(uname -m)")
+case "${1:-}" in
+    --universal) architectures=(arm64 x86_64) ;;
+    "") ;;
+    *) echo "Usage: ./build.sh [--universal]" >&2; exit 2 ;;
+esac
 
 mkdir -p build
 out="$(mktemp -d build/.peek.XXXXXXXX)"
@@ -15,9 +20,16 @@ cp Info.plist "$app/Contents/"
 cp Icon.txt "$out/Icon.swift"
 xcrun swift "$out/Icon.swift" "$out/Peek.iconset"
 iconutil -c icns "$out/Peek.iconset" -o "$app/Contents/Resources/Peek.icns"
-xcrun clang -target "$target" -fobjc-arc -c Bridge.m -o "$out/bridge.o"
-xcrun swiftc -target "$target" -swift-version 5 -O -import-objc-header Bridge.h ./*.swift "$out/bridge.o" \
-    -framework Carbon -o "$app/Contents/MacOS/DeskPeriscope"
+slices=()
+for arch in "${architectures[@]}"; do
+    target="$arch-apple-macosx15.0"
+    xcrun clang -target "$target" -fobjc-arc -c Bridge.m -o "$out/bridge-$arch.o"
+    xcrun swiftc -target "$target" -swift-version 5 -O -import-objc-header Bridge.h ./*.swift \
+        "$out/bridge-$arch.o" -framework Carbon -o "$out/DeskPeriscope-$arch"
+    slices+=("$out/DeskPeriscope-$arch")
+done
+xcrun lipo -create "${slices[@]}" -output "$app/Contents/MacOS/DeskPeriscope"
+cp LICENSE "$app/Contents/Resources/LICENSE.txt"
 
 # A dash selects ad-hoc signing. Local builds are not notarized releases.
 codesign --force --sign "${SIGNING_IDENTITY:--}" --timestamp=none "$app"

@@ -14,7 +14,7 @@ If you're sharing a physical screen, viewers may see a preview placed on it. Hid
 
 ## What the app can change
 
-Accessibility lets DeskPeriscope inspect and move app windows and invoke iPhone Mirroring's zoom command. Auto-placement can move the phone window even while the preview is hidden. Turn it off in the menu if you want to manage placement yourself.
+Accessibility lets DeskPeriscope inspect and move app windows and invoke iPhone Mirroring's zoom command. The window picker reads window titles locally. Returning a selected window can activate its app and exit and restore native full screen. Auto-placement can move the phone window even while the preview is hidden. Turn it off in the menu if you want to manage placement yourself.
 
 Phone control starts off. When enabled, DeskPeriscope sends pointer events to iPhone Mirroring and may briefly activate it. The app checks the target process, window and bounds before forwarding input. It doesn't forward keyboard input. **Display** previews are read-only.
 

@@ -20,7 +20,7 @@ import AppKit
   private func settled(full: Bool, on display: CGRect? = nil) async -> Bool {
     var previous: CGRect?
     var stable = 0
-    for tick in 1...50 {
+    for tick in 1...120 {
       await pause()
       guard let rect = frame(), isFull() == full,
         display.map({ Self.contains($0, rect) }) ?? true

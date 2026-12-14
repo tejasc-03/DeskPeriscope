@@ -12,6 +12,9 @@ xcrun swiftc -target "$target" -swift-version 5 Quality.swift Screens.swift Test
 xcrun swiftc -target "$target" -swift-version 5 Pointer.swift Tests/PointerMappingTests.swift -o "$out/PointerMappingTests"
 "$out/PointerMappingTests"
 
+xcrun swiftc -target "$target" -swift-version 5 SetupState.swift Tests/SetupTests.swift -o "$out/SetupTests"
+"$out/SetupTests"
+
 # Compile the interactive paths without launching their apps.
 check_harness() {
     xcrun swiftc -target "$target" -swift-version 5 -typecheck -import-objc-header Bridge.h ./*.swift "$@"

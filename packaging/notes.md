@@ -1,4 +1,4 @@
-Enable **Keep new windows off Peek** in the menu to return newly opened standard windows to your main display. Auto-placement now checks iPhone Mirroring again when its window reopens in the same session.
+**Keep new windows off Peek** now also returns windows from apps that are slow to start. It keeps trying for about 30 seconds while the app is too busy to answer, then leaves the window alone.
 
 ## Install on macOS 15 or later
 

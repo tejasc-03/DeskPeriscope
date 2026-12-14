@@ -1,0 +1,54 @@
+import AppKit
+
+// Render every icon size from the same vector paths, without external assets.
+func color(_ rgb: Int) -> NSColor {
+    NSColor(srgbRed: CGFloat(rgb >> 16) / 255, green: CGFloat((rgb >> 8) & 255) / 255, blue: CGFloat(rgb & 255) / 255, alpha: 1)
+}
+func box(_ x: Int, _ y: Int, _ w: Int, _ h: Int, _ r: CGFloat) -> NSBezierPath {
+    NSBezierPath(roundedRect: NSRect(x:x, y:y, width:w, height:h), xRadius:r, yRadius:r)
+}
+func icon() {
+    let tile = box(62,62,900,900,211)
+    NSGradient(colors: [color(0x131435),color(0x253276),color(0x5B6BDD)])!.draw(in:tile,angle:63)
+    color(0xBEE7FF).withAlphaComponent(0.36).setStroke()
+    tile.lineWidth = 8
+    tile.stroke()
+    let monitor = box(200,305,593,436,74)
+    color(0xEBF7FF).setStroke()
+    monitor.lineWidth = 50
+    monitor.stroke()
+    let lens = box(405,212,460,346,77)
+    color(0x1C2456).setStroke()
+    lens.lineWidth = 55
+    lens.stroke()
+    NSGradient(starting:color(0x23B6DB), ending:color(0x90FFE1))!.draw(in:lens,angle:63)
+    let eye = NSBezierPath()
+    eye.move(to: NSPoint(x:477,y:385))
+    eye.curve(to:NSPoint(x:793,y:385),controlPoint1:NSPoint(x:565,y:512),controlPoint2:NSPoint(x:705,y:512))
+    eye.curve(to:NSPoint(x:477,y:385),controlPoint1:NSPoint(x:705,y:258),controlPoint2:NSPoint(x:565,y:258))
+    color(0x111D46).setFill()
+    eye.fill()
+    color(0x9BFFEE).setFill()
+    NSBezierPath(ovalIn:NSRect(x:578,y:328,width:114,height:114)).fill()
+    color(0x142454).setFill()
+    NSBezierPath(ovalIn:NSRect(x:607,y:357,width:56,height:56)).fill()
+}
+func render(_ width:Int,_ height:Int,_ file:String, draw:()->Void) throws {
+    let bitmap=NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:width,pixelsHigh:height,bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0)!
+    NSGraphicsContext.current=NSGraphicsContext(bitmapImageRep:bitmap)
+    draw()
+    try bitmap.representation(using:.png,properties:[:])!.write(to:URL(fileURLWithPath:file))
+}
+let path=CommandLine.arguments[1]
+for base in [16,32,128,256,512] {
+    for scale in [1,2] {
+        let size=base*scale
+        let name="icon_\(base)x\(base)"+(scale==2 ? "@2x":"")+".png"
+        try render(size,size,path+"/"+name) {
+            let tr=NSAffineTransform()
+            tr.scale(by:CGFloat(size)/1024)
+            tr.concat()
+            icon()
+        }
+    }
+}

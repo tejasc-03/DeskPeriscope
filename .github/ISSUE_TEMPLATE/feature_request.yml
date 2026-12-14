@@ -1,0 +1,18 @@
+name: Feature request
+description: Describe a workflow DeskPeriscope could improve
+title: "[Idea] "
+body:
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What are you trying to do?
+      description: Describe your setup, where you get stuck and any workaround you use.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would a good outcome look like?
+      description: Include the behavior you want and any tradeoffs to consider.
+    validations:
+      required: true

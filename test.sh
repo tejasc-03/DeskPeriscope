@@ -1,0 +1,24 @@
+#!/bin/bash
+# No capture, window management, screen changes, or Accessibility access.
+set -euo pipefail
+cd "$(dirname "$0")"
+target="$(uname -m)-apple-macosx15.0"
+out="$(mktemp -d)"
+trap 'rm -rf "$out"' EXIT
+
+for script in build.sh test*.sh; do bash -n "$script"; done
+xcrun swiftc -target "$target" -swift-version 5 Quality.swift Screens.swift Tests/QualityTests.swift -o "$out/QualityTests"
+"$out/QualityTests"
+xcrun swiftc -target "$target" -swift-version 5 Pointer.swift Tests/PointerMappingTests.swift -o "$out/PointerMappingTests"
+"$out/PointerMappingTests"
+
+# Compile the interactive paths without launching their apps.
+check_harness() {
+    xcrun swiftc -target "$target" -swift-version 5 -typecheck -import-objc-header Bridge.h ./*.swift "$@"
+}
+check_harness -D PREVIEW_TEST Tests/Preview.swift
+check_harness -D SPACE_TEST Tests/Spaces.swift
+check_harness -D MONITOR_TEST
+cp Tests/Receiver.txt "$out/main.swift"
+xcrun swiftc -target "$target" -swift-version 5 -typecheck "$out/main.swift"
+echo "Interactive harnesses type-checked"

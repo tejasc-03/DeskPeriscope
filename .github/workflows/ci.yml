@@ -1,0 +1,35 @@
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Show SDK and compiler
+        run: |
+          xcrun --show-sdk-version
+          xcrun swiftc --version
+      - name: Build and verify local bundle
+        run: |
+          ./build.sh
+          codesign --verify --strict 'build/DeskPeriscope.app'
+          xcrun vtool -show-build build/DeskPeriscope.app/Contents/MacOS/DeskPeriscope | grep -E 'minos 15(\.0)?$'
+          test "$(plutil -extract CFBundleIdentifier raw 'build/DeskPeriscope.app/Contents/Info.plist')" = 'io.github.tejasc-03.DeskPeriscope'
+      - name: Run headless tests and check interactive harnesses
+        run: ./test.sh

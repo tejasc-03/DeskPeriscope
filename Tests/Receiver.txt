@@ -1,0 +1,16 @@
+import AppKit
+let app=NSApplication.shared
+app.setActivationPolicy(.accessory)
+NSEvent.addLocalMonitorForEvents(matching:[.leftMouseDown,.scrollWheel]){e in print("event",e.windowNumber,e.locationInWindow);fflush(stdout);return e}
+class V:NSView {
+ override func acceptsFirstMouse(for e:NSEvent?)->Bool{true}
+ override func mouseDown(with e:NSEvent){print("down",e.locationInWindow);fflush(stdout)}
+ override func mouseUp(with e:NSEvent){print("up",e.locationInWindow);fflush(stdout)}
+ override func mouseDragged(with e:NSEvent){print("drag",e.locationInWindow);fflush(stdout)}
+ override func scrollWheel(with e:NSEvent){print("scroll",e.locationInWindow,e.scrollingDeltaY);fflush(stdout)}
+}
+let w=NSWindow(contentRect:NSRect(x:700,y:-1200,width:400,height:300),styleMask:[.borderless],backing:.buffered,defer:false)
+w.contentView=V()
+w.orderFrontRegardless()
+print(getpid(),w.windowNumber,w.frame);fflush(stdout)
+DispatchQueue.main.asyncAfter(deadline:.now()+120){exit(0)};app.run()

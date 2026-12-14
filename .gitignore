@@ -1,0 +1,10 @@
+/build/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+*.p12
+*.pfx
+*.key
+*.pem
+.env
+.env.*

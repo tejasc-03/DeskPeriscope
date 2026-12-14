@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIconFile</key><string>Peek</string>
+<key>CFBundleName</key><string>DeskPeriscope</string>
+<key>CFBundleDisplayName</key><string>DeskPeriscope</string>
+<key>CFBundleExecutable</key><string>DeskPeriscope</string>
+<key>CFBundleIdentifier</key><string>io.github.tejasc-03.DeskPeriscope</string>
+<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>1.4</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>LSUIElement</key><true/>
+<key>NSHighResolutionCapable</key><true/>
+<key>NSScreenCaptureUsageDescription</key><string>Show a live, local preview of the selected display or iPhone Mirroring window.</string>
+</dict></plist>

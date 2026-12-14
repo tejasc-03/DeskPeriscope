@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem with the app or build
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For unintended capture or misdirected input, follow [Security](https://github.com/tejasc-03/DeskPeriscope/blob/main/SECURITY.md) instead. Remove personal information from diagnostics and screenshots.
+  - type: input
+    id: version
+    attributes:
+      label: App version or commit
+      placeholder: "1.4 or a Git commit ID"
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: macOS version and Mac chip
+      description: Include the Xcode version for build problems.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the selected mode, number of displays and relevant permission settings.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual behavior
+      description: Tell us what you expected, what happened and whether the issue repeats.
+    validations:
+      required: true

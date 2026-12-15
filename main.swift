@@ -53,10 +53,20 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   var timer: Timer?
   let placement = Placement()
   var moving = false
+  // Desktops requested by a script or agent. Temporary ones are not restored at launch.
+  var temporary = Set<Int>()
+  var expiry = [Int: Timer]()
+  var arrivals = [Int: (Bool) -> Void]()
+  var agentReplies = [String: [String: Any]]()
+  var agentPending = Set<String>()
   var lastPermission = false
   func applicationDidFinishLaunching(_ note: Notification) {
     let firstLaunch = prepareSetup()
     placement.owns = { [weak self] in self?.owns($0) == true }
+    placement.permits = { [weak self] id, app in
+      guard let self, let screen = NSScreen.find(id) else { return false }
+      return self.permits(app, on: screen)
+    }
     placement.update()
     trusted = WindowMover.allowed
     defaults.register(defaults: ["phone": true])
@@ -116,9 +126,14 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
       }
     }
     selectFallback()
-    for slot in (defaults.array(forKey: "slots") as? [Int] ?? []).sorted() {
-      create(slot, show: false)
+    let saved = (defaults.array(forKey: "slots") as? [Int] ?? []).sorted()
+    // A temporary desktop ends with the app. Forget its size and its apps.
+    for slot in AgentRequest.slots where !saved.contains(slot) {
+      defaults.removeObject(forKey: "size.\(slot)")
+      setPermitted([], key: "slot:\(slot)")
     }
+    for slot in saved { create(slot, show: false) }
+    listenForAgents()
     NotificationCenter.default.addObserver(
       self, selector: #selector(changed), name: NSApplication.didChangeScreenParametersNotification,
       object: nil)
@@ -403,26 +418,50 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
     panel.status(text, "Back to preview") { [weak self] in self?.start() }
   }
   func createNext() {
-    guard let n = (1...3).first(where: { owned[$0] == nil }) else { return }
+    guard let n = AgentRequest.slots.first(where: { owned[$0] == nil }) else { return }
     create(n, show: true)
   }
-  func create(_ slot: Int, show: Bool) {
-    guard (1...3).contains(slot), owned[slot] == nil else { return }
+  func saveSlots() {
+    defaults.set(owned.keys.filter { !temporary.contains($0) }.sorted(), forKey: "slots")
+  }
+  // A size requested for this slot, or the standard desktop.
+  func displaySize(_ slot: Int) -> (width: Int, height: Int) {
+    guard let size = defaults.array(forKey: "size.\(slot)") as? [Int], size.count == 2,
+      AgentRequest.widths.contains(size[0]), AgentRequest.heights.contains(size[1])
+    else { return AgentRequest.defaultSize }
+    return (size[0], size[1])
+  }
+  // `done` reports whether the display connected. A caller that passes it gets no alerts.
+  func create(
+    _ slot: Int, show: Bool, temporary temp: Bool = false, done: ((Bool) -> Void)? = nil
+  ) {
+    guard AgentRequest.slots.contains(slot), owned[slot] == nil else {
+      done?(false)
+      return
+    }
     #if MONITOR_TEST
       let name = "DeskPeriscope test \(slot)"
     #else
       let name = "Peek Desktop \(slot)"
     #endif
+    let size = displaySize(slot)
     guard
       let surface = PeekSurface(
-        name: name, width: 1280, height: 720, serial: Int32(displaySerialBase + slot))
+        name: name, width: Int32(size.width), height: Int32(size.height),
+        serial: Int32(displaySerialBase + slot))
     else {
-      notice("macOS could not create a virtual monitor. Existing displays are still available.")
+      if let done {
+        done(false)
+      } else {
+        notice("macOS could not create a virtual monitor. Existing displays are still available.")
+      }
       return
     }
     restoring.insert(slot)
     owned[slot] = surface
-    defaults.set(Array(owned.keys), forKey: "slots")
+    if temp { temporary.insert(slot) }
+    arrivals[slot] = done
+    saveSlots()
     let id = surface.number
     waitForDisplay(slot: slot, id: id, reveal: show, attempts: 20)
   }
@@ -433,14 +472,18 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         if attempts > 1 {
           self.waitForDisplay(slot: slot, id: id, reveal: reveal, attempts: attempts - 1)
         } else {
+          let quiet = self.arrivals[slot] != nil
           self.disconnect(slot)
-          self.notice(
-            "The virtual desktop did not appear. Choose New virtual desktop to try again.")
+          if !quiet {
+            self.notice(
+              "The virtual desktop did not appear. Choose New virtual desktop to try again.")
+          }
         }
         return
       }
       self.restoring.remove(slot)
       if self.restoring.isEmpty { self.restorePositions() }
+      self.arrivals.removeValue(forKey: slot)?(true)
       if reveal {
         self.choose(id)
         self.phone = false
@@ -454,13 +497,18 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   func disconnect(_ slot: Int) {
     guard let surface = owned.removeValue(forKey: slot) else { return }
     restoring.remove(slot)
+    temporary.remove(slot)
+    expiry.removeValue(forKey: slot)?.invalidate()
+    arrivals.removeValue(forKey: slot)?(false)
+    defaults.removeObject(forKey: "size.\(slot)")
+    setPermitted([], key: "slot:\(slot)")
     if selected == surface.number {
       selected = 0
       defaults.removeObject(forKey: "target")
       if !phone && panel.isVisible { start() }
     }
     surface.disconnect()
-    defaults.set(Array(owned.keys), forKey: "slots")
+    saveSlots()
     changed()
   }
   func access(_ block: () -> Void) {
@@ -562,6 +610,12 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         self.placement.update()
       }
     }
+    if defaults.bool(forKey: "physicalWindows") {
+      add("Also guard other apps’ virtual displays", defaults.bool(forKey: "otherVirtual")) {
+        self.defaults.set(!self.defaults.bool(forKey: "otherVirtual"), forKey: "otherVirtual")
+        self.placement.update()
+      }
+    }
     for s in NSScreen.screens where s.number != CGMainDisplayID() {
       let slot = owned.first(where: { $0.value.number == s.number })?.key
       let shortcut = slot.flatMap { keys[$0] != nil ? "   ⌃⌥⌘" + String($0) : nil } ?? ""
@@ -571,7 +625,7 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
         self.show()
       }
     }
-    if owned.count < 3 { add("New virtual desktop") { self.createNext() } }
+    if owned.count < AgentRequest.slots.count { add("New virtual desktop") { self.createNext() } }
     if NSScreen.screens.count > 1 {
       let item = NSMenuItem(title: "Bring specific window back", action: nil, keyEquivalent: "")
       let submenu = NSMenu()
@@ -682,6 +736,8 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   #endif
 }
 
+// `DeskPeriscope display …` and `DeskPeriscope window …` talk to the running app and exit.
+if let code = AgentClient.run(CommandLine.arguments) { exit(code) }
 let app = NSApplication.shared
 let controller = Controller()
 app.setActivationPolicy(.accessory)

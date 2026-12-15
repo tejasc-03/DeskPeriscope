@@ -1,4 +1,6 @@
-**Keep new windows off Peek** now also returns windows from apps that are slow to start. It keeps trying for about 30 seconds while the app is too busy to answer, then leaves the window alone.
+Scripts and coding agents can now ask DeskPeriscope for a desktop instead of creating their own. `DeskPeriscope display add --width 1800 --height 1200` creates a Peek desktop at the requested size without showing the preview or taking focus, and `window move` places an app on it using DeskPeriscope’s Accessibility access. See [Use from scripts and agents](https://github.com/tejasc-03/DeskPeriscope#use-from-scripts-and-agents).
+
+**Keep new windows off Peek** leaves windows alone for apps that were placed on a desktop this way. A new option, **Also guard other apps’ virtual displays**, extends the rule to software displays DeskPeriscope didn’t create. It is off by default because some docks present a real monitor as a software display.
 
 ## Install on macOS 15 or later
 

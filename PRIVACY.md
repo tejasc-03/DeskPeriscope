@@ -16,7 +16,9 @@ If you're sharing a physical screen, viewers may see a preview placed on it. Hid
 
 Accessibility lets DeskPeriscope inspect and move app windows and invoke iPhone Mirroring's zoom command. The window picker reads window titles locally. Returning a selected window can activate its app and exit and restore native full screen. Auto-placement can move the phone window even while the preview is hidden. Turn it off in the menu if you want to manage placement yourself.
 
-With **Keep new windows off Peek** enabled, DeskPeriscope periodically checks window IDs and positions locally, even while the preview is hidden. It uses Accessibility to move eligible windows that open on a Peek display. It keeps the placement history in memory.
+With **Keep new windows off Peek** enabled, DeskPeriscope periodically checks window IDs and positions locally, even while the preview is hidden. It uses Accessibility to move eligible windows that open on a Peek display, or on another app’s software display if you enable that option. It keeps the placement history in memory.
+
+Other programs in your login session can ask the running app to add or remove a virtual monitor and to move an app’s windows between displays. See [Use from scripts and agents](README.md#use-from-scripts-and-agents). The requests are local notifications. They return display names, sizes, positions and the apps recorded for a display. They don’t expose screen contents or window titles and can’t send input.
 
 Phone control starts off. When enabled, DeskPeriscope sends pointer events to iPhone Mirroring and may briefly activate it. The app checks the target process, window and bounds before forwarding input. It doesn't forward keyboard input. **Display** previews are read-only.
 

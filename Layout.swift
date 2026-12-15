@@ -9,7 +9,9 @@ extension Controller {
     }
   }
   func restorePositions() {
-    let slots = owned.keys.sorted()
+    // Desktops with a remembered position go first, so a new one fits around them.
+    func remembered(_ slot: Int) -> Bool { defaults.array(forKey: "origin.\(slot)") != nil }
+    let slots = owned.keys.sorted { (remembered($0) ? 0 : 1, $0) < (remembered($1) ? 0 : 1, $1) }
     guard !slots.isEmpty, slots.allSatisfy({ NSScreen.find(owned[$0]!.number) != nil }) else {
       return
     }

@@ -63,9 +63,9 @@ final class Controller: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMen
   func applicationDidFinishLaunching(_ note: Notification) {
     let firstLaunch = prepareSetup()
     placement.owns = { [weak self] in self?.owns($0) == true }
-    placement.permits = { [weak self] id, bundle in
+    placement.permits = { [weak self] id, app in
       guard let self, let screen = NSScreen.find(id) else { return false }
-      return self.permitted(screen).contains(bundle)
+      return self.permits(app, on: screen)
     }
     placement.update()
     trusted = WindowMover.allowed

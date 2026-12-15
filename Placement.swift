@@ -86,7 +86,7 @@ final class Placement {
   private var timer: Timer?
   var owns: (CGDirectDisplayID) -> Bool = { _ in false }
   // Whether an app was sent to a display on purpose, by the menu or by a request.
-  var permits: (CGDirectDisplayID, String) -> Bool = { _, _ in false }
+  var permits: (CGDirectDisplayID, NSRunningApplication) -> Bool = { _, _ in false }
   private let defaults = UserDefaults.standard
   private var software = [CGDirectDisplayID: Bool]()
   private var guardsOthers = false
@@ -152,7 +152,7 @@ final class Placement {
         defaults.removeObject(forKey: "peekLaunch")
         continue
       }
-      if let host, let bundle = app.bundleIdentifier, permits(host.number, bundle) {
+      if let host, permits(host.number, app) {
         history.keep(id)
         continue
       }

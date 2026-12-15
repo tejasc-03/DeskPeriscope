@@ -65,8 +65,8 @@ tool=/Applications/DeskPeriscope.app/Contents/MacOS/DeskPeriscope
 "$tool" display remove 2
 ```
 
-- `display add` creates the next free Peek desktop, from 640 × 400 to 2560 × 1600 points. It disappears when DeskPeriscope quits or after `--minutes`. Add `--keep` to restore it on every launch, like a desktop created from the menu. Up to three desktops exist at once.
-- `window move` uses DeskPeriscope’s Accessibility access, so the calling tool doesn’t need its own. It shrinks a window that is too large for the display and records that the app belongs there, so **Keep new windows off Peek** leaves that app’s later windows on it. `--app` on `display add` records the same thing before the app opens a window. Moving the app to `main` clears the record.
+- `display add` creates the next free Peek desktop, from 640 × 400 to 2560 × 1600 points. It skips the desktop set as the iPhone home. It disappears when DeskPeriscope quits or after `--minutes`. Add `--keep` to restore it on every launch, like a desktop created from the menu. Up to three desktops exist at once.
+- `window move` uses DeskPeriscope’s Accessibility access, so the calling tool doesn’t need its own. It shrinks a window that is too large for the display and records that the app belongs there, so **Keep new windows off Peek** leaves that app’s later windows on it. `--app` on `display add` records the same thing before the app opens a window, or before it is running. Moving the app to `main` clears the record.
 - `--display` takes a slot, `main`, or `id:` followed by a display id from `display list`, which also covers displays DeskPeriscope didn’t create.
 - A failed request prints `{"error": …}` and exits with a nonzero status. Run `"$tool" display help` for the full syntax.
 

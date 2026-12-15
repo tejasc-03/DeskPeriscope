@@ -44,6 +44,9 @@ slot=$(field "$dir/added.json" slot)
 test "$(field "$dir/added.json" temporary)" = True
 test "$(field "$dir/added.json" apps)" = "['com.example.Agent']"
 test "$("$dir/size" "$(field "$dir/added.json" id)")" = "1600 1000"
+# A temporary desktop must not be saved for the next launch.
+saved=$(defaults read "$id" slots 2>/dev/null || true)
+test "$(printf %s "$saved" | tr -d '() \n')" = ""
 "$tool" display list > "$dir/list.json"
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["displays"]; assert [x for x in d if x.get("slot")==int(sys.argv[2]) and x["virtual"]], d' "$dir/list.json" "$slot"
 # Without Accessibility the app must refuse to move windows instead of guessing.
@@ -59,10 +62,12 @@ test "$(field "$dir/removed.json" removed)" = "$slot"
 sleep 2
 "$tool" display list > "$dir/list.json"
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1]))["displays"]; assert not [x for x in d if "slot" in x], d' "$dir/list.json"
-test "$(defaults read "$id" slots 2>/dev/null | tr -d '() \n')" = ""
 pkill -x DeskPeriscope
 for _ in $(seq 1 50); do pgrep -x DeskPeriscope >/dev/null || break; sleep 0.2; done
-! pgrep -x DeskPeriscope >/dev/null
+if pgrep -x DeskPeriscope >/dev/null; then
+    echo "DeskPeriscope did not quit" >&2
+    exit 1
+fi
 defaults delete "$id"
 "$dir/check" "$app" setup
 test "$(defaults read "$id" setupComplete)" = 0

@@ -16,8 +16,8 @@ extension NSScreen {
     else { return nil }
     return unsafeBitCast(symbol, to: (@convention(c) (UInt32) -> Unmanaged<CFDictionary>?).self)
   }()
-  // A display another app created in software. AirPlay and Sidecar screens are excluded:
-  // someone is looking at those.
+  // A display created in software. AirPlay screens are excluded: someone is looking at
+  // those. Other products that present a real screen this way are not told apart.
   var isVirtual: Bool {
     guard let info = Self.displayInfo?(number)?.takeRetainedValue() as? [String: Any] else {
       return false

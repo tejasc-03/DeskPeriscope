@@ -52,6 +52,25 @@ import AppKit
     check(stuck, 50, true, true)
     check(stuck, 50 + PlacementHistory.patience + 1, true, false)
     check(stuck, 50 + PlacementHistory.patience + 2, true, false)
+    // A desktop with no remembered position avoids real screens where it can.
+    let laptop = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+    let monitor = CGRect(x: 1728, y: -323, width: 3440, height: 1440)
+    let foreign = CGRect(x: 1728, y: 1117, width: 1800, height: 1200)
+    let first = CGRect(x: 448, y: 1117, width: 1280, height: 720)
+    let wide = CGSize(width: 1600, height: 1000)
+    let spot = Arrangement.origin(wide, used: [laptop, monitor, foreign, first], real: [laptop, monitor])!
+    let placed = CGRect(origin: spot, size: wide)
+    precondition(spot == CGPoint(x: 1728, y: 2317), "\(spot)")
+    precondition(Arrangement.shared(placed, laptop) + Arrangement.shared(placed, monitor) == 0)
+    precondition(Arrangement.shared(placed, foreign) == 1600)
+    // With only real screens to lean on it still lands clear of them all.
+    let alone = Arrangement.origin(wide, used: [laptop, monitor], real: [laptop, monitor])!
+    let lone = CGRect(origin: alone, size: wide)
+    precondition(laptop.intersection(lone).isEmpty && monitor.intersection(lone).isEmpty)
+    precondition(Arrangement.shared(lone, laptop) + Arrangement.shared(lone, monitor) > 0)
+    // Touching sides count as shared edge. Corners and gaps do not.
+    precondition(Arrangement.shared(laptop, first) == 1280)
+    precondition(Arrangement.shared(laptop, CGRect(x: 1728, y: 1117, width: 10, height: 10)) == 0)
     print("Placement checks passed")
   }
 }

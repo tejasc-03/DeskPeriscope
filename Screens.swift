@@ -27,6 +27,38 @@ extension NSScreen {
   }
   static func find(_ id: UInt32) -> NSScreen? { screens.first { $0.number == id } }
 }
+// Where a desktop with no remembered position goes: against the arrangement, clear of every
+// display, and sharing as little edge as possible with a real screen, so the pointer
+// rarely wanders onto a desktop nobody can see.
+enum Arrangement {
+  static func shared(_ a: CGRect, _ b: CGRect) -> CGFloat {
+    if a.maxX == b.minX || a.minX == b.maxX {
+      return max(0, min(a.maxY, b.maxY) - max(a.minY, b.minY))
+    }
+    if a.maxY == b.minY || a.minY == b.maxY {
+      return max(0, min(a.maxX, b.maxX) - max(a.minX, b.minX))
+    }
+    return 0
+  }
+  // `used` lists every placed display, newest last. `real` is the subset someone looks at.
+  static func origin(_ size: CGSize, used: [CGRect], real: [CGRect]) -> CGPoint? {
+    var best: (point: CGPoint, cost: CGFloat)?
+    for anchor in used.reversed() {
+      let spots = [
+        CGPoint(x: anchor.minX, y: anchor.maxY), CGPoint(x: anchor.maxX, y: anchor.minY),
+        CGPoint(x: anchor.minX - size.width, y: anchor.minY),
+        CGPoint(x: anchor.minX, y: anchor.minY - size.height),
+      ]
+      for point in spots {
+        let rect = CGRect(origin: point, size: size)
+        guard !used.contains(where: { !$0.intersection(rect).isEmpty }) else { continue }
+        let cost = real.reduce(0) { $0 + shared($1, rect) }
+        if best == nil || cost < best!.cost { best = (point, cost) }
+      }
+    }
+    return best?.point
+  }
+}
 struct WindowMover {
   #if PREVIEW_TEST || SPACE_TEST || MONITOR_TEST
     static let phone = "local.peek.testfixture"

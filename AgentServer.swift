@@ -124,10 +124,11 @@ extension Controller {
     for app in apps {
       for window in WindowMover.windows(app) {
         AXUIElementSetMessagingTimeout(window, 0.35)
+        // The caller named the app, so take every window it has. Some apps, remote
+        // desktop clients among them, give their main window a dialog subrole.
         guard let frame = WindowMover.frame(window),
           WindowMover.attribute(window, "AXFullScreen") != true,
-          WindowMover.attribute(window, kAXMinimizedAttribute) != true,
-          WindowMover.attribute(window, kAXSubroleAttribute) == kAXStandardWindowSubrole
+          WindowMover.attribute(window, kAXMinimizedAttribute) != true
         else { continue }
         if WindowReturn.contains(target.bounds, frame) {
           if !onMain { WindowMover.fit(window, in: target) }

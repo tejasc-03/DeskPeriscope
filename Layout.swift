@@ -13,7 +13,9 @@ extension Controller {
     guard !slots.isEmpty, slots.allSatisfy({ NSScreen.find(owned[$0]!.number) != nil }) else {
       return
     }
-    var used = NSScreen.screens.filter { !owns($0.number) }.map(\.bounds)
+    let others = NSScreen.screens.filter { !owns($0.number) }
+    var used = others.map(\.bounds)
+    let real = others.filter { !$0.isVirtual }.map(\.bounds)
     var config: CGDisplayConfigRef?
     guard CGBeginDisplayConfiguration(&config) == .success else { return }
     for slot in slots {
@@ -30,7 +32,9 @@ extension Controller {
       if used.contains(where: { !$0.intersection(rect).isEmpty })
         || !used.contains(where: { $0.insetBy(dx: -1, dy: -1).intersects(rect) })
       {
-        rect.origin = CGPoint(x: used.map(\.maxX).max() ?? 0, y: 0)
+        rect.origin =
+          Arrangement.origin(rect.size, used: used, real: real)
+          ?? CGPoint(x: used.map(\.maxX).max() ?? 0, y: 0)
       }
       used.append(rect)
       guard CGConfigureDisplayOrigin(config, id, Int32(rect.minX), Int32(rect.minY)) == .success

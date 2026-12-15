@@ -6,6 +6,25 @@ extension NSScreen {
   }
   var bounds: CGRect { CGDisplayBounds(number) }
   static var primary: NSScreen { screens.first! }
+  // CoreDisplay knows whether a display is software. The call is private, so resolve it
+  // at run time and treat a missing symbol as "not virtual".
+  private static let displayInfo: (@convention(c) (UInt32) -> Unmanaged<CFDictionary>?)? = {
+    guard
+      let handle = dlopen(
+        "/System/Library/Frameworks/CoreDisplay.framework/CoreDisplay", RTLD_LAZY),
+      let symbol = dlsym(handle, "CoreDisplay_DisplayCreateInfoDictionary")
+    else { return nil }
+    return unsafeBitCast(symbol, to: (@convention(c) (UInt32) -> Unmanaged<CFDictionary>?).self)
+  }()
+  // A display another app created in software. AirPlay and Sidecar screens are excluded:
+  // someone is looking at those.
+  var isVirtual: Bool {
+    guard let info = Self.displayInfo?(number)?.takeRetainedValue() as? [String: Any] else {
+      return false
+    }
+    func flag(_ key: String) -> Bool { (info[key] as? NSNumber)?.boolValue == true }
+    return flag("kCGDisplayIsVirtualDevice") && !flag("kCGDisplayIsAirPlay")
+  }
   static func find(_ id: UInt32) -> NSScreen? { screens.first { $0.number == id } }
 }
 struct WindowMover {

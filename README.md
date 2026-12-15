@@ -44,12 +44,33 @@ To retrieve several windows, select their desktop and choose **Bring other windo
 
 **Keep new windows off Peek** is optional and requires Accessibility. When an ordinary app window opens on a Peek display, DeskPeriscope tries to move it to the main display without activating it. You can still use **Move app window here** or drag an existing window over. iPhone Mirroring follows its own auto-placement setting. The check also runs when enabled and when display arrangements change. If an app is still starting and cannot answer yet, DeskPeriscope keeps trying for about 30 seconds. Full-screen windows, system dialogs and apps that block Accessibility may stay where they opened.
 
-Each virtual desktop provides a 1280 × 720 workspace at 2× scale. You can also preview an existing secondary monitor. Display previews are read-only.
+**Also guard other apps’ virtual displays** extends that rule to software displays DeskPeriscope didn’t create. Leave it off if you look at one of those displays: a DisplayLink dock or a similar product can present a real monitor as a software display, and new windows would leave it.
+
+Each virtual desktop provides a 1280 × 720 workspace at 2× scale unless a script requests another size. You can also preview an existing secondary monitor. Display previews are read-only.
 
 > [!IMPORTANT]
 > Virtual desktops share your macOS login, files, cursor and keyboard focus. If an agent works in a browser on a virtual display, it can still affect your other windows. DeskPeriscope provides screen space only. It doesn't run or isolate agents.
 
 DeskPeriscope remembers positions and tries to restore them on launch. Quitting disconnects its virtual monitors. To stop one from returning, choose **Disconnect Peek Desktop** for that monitor before quitting.
+
+## Use from scripts and agents
+
+A script or coding agent can ask the running app for a desktop instead of creating its own. The app’s executable takes the request, prints JSON and exits. It starts DeskPeriscope if needed and never shows the preview or takes focus.
+
+```sh
+tool=/Applications/DeskPeriscope.app/Contents/MacOS/DeskPeriscope
+"$tool" display add --width 1800 --height 1200 --minutes 180   # slot, display id, position
+"$tool" window move --app "TextEdit" --display 2                # or a bundle identifier
+"$tool" display list
+"$tool" display remove 2
+```
+
+- `display add` creates the next free Peek desktop, from 640 × 400 to 2560 × 1600 points. It disappears when DeskPeriscope quits or after `--minutes`. Add `--keep` to restore it on every launch, like a desktop created from the menu. Up to three desktops exist at once.
+- `window move` uses DeskPeriscope’s Accessibility access, so the calling tool doesn’t need its own. It shrinks a window that is too large for the display and records that the app belongs there, so **Keep new windows off Peek** leaves that app’s later windows on it. `--app` on `display add` records the same thing before the app opens a window. Moving the app to `main` clears the record.
+- `--display` takes a slot, `main`, or `id:` followed by a display id from `display list`, which also covers displays DeskPeriscope didn’t create.
+- A failed request prints `{"error": …}` and exits with a nonzero status. Run `"$tool" display help` for the full syntax.
+
+Any program in your login session can send these requests. They can add or remove Peek desktops and move windows between displays. They can’t read the screen or send input.
 
 ## Use iPhone Mirroring
 

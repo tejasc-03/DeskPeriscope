@@ -85,12 +85,17 @@ final class Placement {
   private var sent = [(AXUIElement, TimeInterval)]()
   private var timer: Timer?
   var owns: (CGDirectDisplayID) -> Bool = { _ in false }
+  // Whether an app was sent to a display on purpose, by the menu or by a request.
+  var permits: (CGDirectDisplayID, String) -> Bool = { _, _ in false }
   private let defaults = UserDefaults.standard
+  private var software = [CGDirectDisplayID: Bool]()
+  private var guardsOthers = false
 
   func update() {
     timer?.invalidate()
     timer = nil
     history = PlacementHistory()
+    software = [:]
     guard defaults.bool(forKey: "physicalWindows") else { return }
     timer = .scheduledTimer(withTimeInterval: 0.45, repeats: true) { [weak self] _ in
       self?.scan()
@@ -105,7 +110,16 @@ final class Placement {
   func scan() {
     guard WindowMover.allowed, let main = NSScreen.screens.first, !owns(main.number) else { return }
     let screens = NSScreen.screens
-    let virtual = screens.filter { owns($0.number) && $0.number != CGMainDisplayID() }
+    // Optionally treat displays that other apps created in software the same way.
+    let others = defaults.bool(forKey: "otherVirtual")
+    if others != guardsOthers || Set(software.keys) != Set(screens.map(\.number)) {
+      guardsOthers = others
+      software = Dictionary(
+        uniqueKeysWithValues: screens.map { ($0.number, others && $0.isVirtual) })
+    }
+    let virtual = screens.filter {
+      $0.number != CGMainDisplayID() && (owns($0.number) || software[$0.number] == true)
+    }
     guard !virtual.isEmpty,
       let rows = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], 0)
         as? [[String: Any]] else { return }
@@ -123,7 +137,8 @@ final class Placement {
         let bounds = row[kCGWindowBounds as String] as? NSDictionary,
         let frame = CGRect(dictionaryRepresentation: bounds), frame.width > 45, frame.height > 35
       else { continue }
-      let onPeek = virtual.contains { WindowReturn.contains($0.bounds, frame) }
+      let host = virtual.first { WindowReturn.contains($0.bounds, frame) }
+      let onPeek = host != nil
       let dragging = onPeek && NSEvent.pressedMouseButtons & 1 != 0
         && CGEvent(source: nil).map({ frame.contains($0.location) }) == true
       guard history.shouldReturn(id, virtual: onPeek, now: now, explicit: dragging),
@@ -135,6 +150,10 @@ final class Placement {
         let expiry = permit["until"] as? Double, expiry > Date().timeIntervalSince1970 {
         history.keep(id)
         defaults.removeObject(forKey: "peekLaunch")
+        continue
+      }
+      if let host, let bundle = app.bundleIdentifier, permits(host.number, bundle) {
+        history.keep(id)
         continue
       }
       let matches = WindowMover.windows(app).filter { window in
